@@ -66,10 +66,11 @@ public final class AdsState {
             return false;
         }
         ItemStack stack = player.getMainHandItem();
+        ItemStack stackOff = player.getOffhandItem();
         // using the item (bayonet, scope) priority over aiming
-        return supportsAds(stack)
+        return (supportsAds(stack) || supportsAds(stackOff))
                 && !player.isUsingItem()
-                && !GunItem.isReloading(stack)
+                && ( !GunItem.isReloading(stack) || !GunItem.isReloading(stackOff))
                 && AdsKeybinds.isAimHeld(mc);
     }
 }
