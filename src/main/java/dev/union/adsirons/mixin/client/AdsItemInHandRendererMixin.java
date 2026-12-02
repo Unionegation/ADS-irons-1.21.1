@@ -31,17 +31,24 @@ public class AdsItemInHandRendererMixin {
             float swingProgress, ItemStack stack, float equippedProgress, PoseStack poseStack, MultiBufferSource buffer,
             int combinedLight, CallbackInfo ci) {
         adsirons$pose = null;
-        if (hand != InteractionHand.MAIN_HAND || !AdsState.isAiming() || !AdsState.supportsAds(stack)) {
+        if (!AdsState.isAiming() || !AdsState.supportsAds(stack)) {
             return;
         }
         adsirons$t = AdsState.get(partialTicks);
         if (adsirons$t <= 0f) {
             return;
         }
-        HumanoidArm arm = player.getMainArm();
-        adsirons$pose = AdsPose.compute(player, stack, arm);
-        float t = adsirons$t;
-        poseStack.translate(adsirons$pose.offset().x() * t, adsirons$pose.offset().y() * t, adsirons$pose.offset().z() * t);
+        if (hand == InteractionHand.MAIN_HAND) {
+            HumanoidArm arm = player.getMainArm();
+            adsirons$pose = AdsPose.compute(player, stack, arm);
+            float t = adsirons$t;
+            poseStack.translate(adsirons$pose.offset().x() * t, adsirons$pose.offset().y() * t, adsirons$pose.offset().z() * t);
+        } else if (hand == InteractionHand.OFF_HAND) {
+            HumanoidArm arm = player.getMainArm() == HumanoidArm.RIGHT ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+            adsirons$pose = AdsPose.compute(player, stack, arm);
+            float t = adsirons$t;
+            poseStack.translate(adsirons$pose.offset().x() * t, adsirons$pose.offset().y() * t, adsirons$pose.offset().z() * t);
+        }
     }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
@@ -50,7 +57,7 @@ public class AdsItemInHandRendererMixin {
     private void adsirons$adsRotate(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand,
             float swingProgress, ItemStack stack, float equippedProgress, PoseStack poseStack, MultiBufferSource buffer,
             int combinedLight, CallbackInfo ci) {
-        if (adsirons$pose != null && hand == InteractionHand.MAIN_HAND) {
+        if (adsirons$pose != null) {
             poseStack.mulPose(new Quaternionf().slerp(adsirons$pose.rotation(), adsirons$t));
         }
     }
